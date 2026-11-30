@@ -83,11 +83,11 @@ private fun AppListContent(
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary
+                    containerColor = MaterialTheme.colorScheme.primary,
                 ),
                 modifier = Modifier.clickable(onClick = onToolbarClick),
             )
-        }
+        },
     ) { contentPadding ->
         when (state) {
             is AppListState.Loading -> {
@@ -133,7 +133,7 @@ private fun AppListContent(
                             modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
                         )
                     }
-                    items(state.apps, key = { it.id }) { app ->
+                    items(state.apps, key = AppInfo::id) { app ->
                         AppItem(
                             app = app,
                             rating = state.ratings[app.id],
@@ -175,7 +175,6 @@ private fun AppListScreenPreview() {
             state = AppListState.Content(apps = previewApps),
             snackbarHostState = remember { SnackbarHostState() },
             onToolbarClick = {},
-            onAppClick = {},
-        )
+        ) {}
     }
 }

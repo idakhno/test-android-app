@@ -13,11 +13,16 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.Channel.Factory.BUFFERED
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import notrustore.domain.model.AppInfo
 import notrustore.domain.usecase.GetAppUseCase
 import notrustore.domain.usecase.GetAppsUseCase
+import notrustore.domain.usecase.ObserveAppDetailsUseCase
+import notrustore.domain.usecase.SaveAppDetailsUseCase
+import notrustore.domain.usecase.ToggleWishlistUseCase
 import notrustore.presentation.navigation.Routes
 
 @HiltViewModel
@@ -25,6 +30,9 @@ class AppDetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getAppUseCase: GetAppUseCase,
     private val getAppsUseCase: GetAppsUseCase,
+    private val observeAppDetailsUseCase: ObserveAppDetailsUseCase,
+    private val saveAppDetailsUseCase: SaveAppDetailsUseCase,
+    private val toggleWishlistUseCase: ToggleWishlistUseCase,
 ) : ViewModel() {
 
     private val appId: String = checkNotNull(savedStateHandle[Routes.APP_ID_ARG])
@@ -35,7 +43,11 @@ class AppDetailsViewModel @Inject constructor(
     private val _events = Channel<AppDetailsEvent>(BUFFERED)
     val events = _events.receiveAsFlow()
 
+    private var similarApps: List<AppInfo> = emptyList()
+    private var showcaseApps: List<AppInfo> = emptyList()
+
     init {
+        observeAppDetails()
         getAppDetails()
     }
 
@@ -86,30 +98,60 @@ class AppDetailsViewModel @Inject constructor(
         }
     }
 
+    fun toggleWishlist() {
+        viewModelScope.launch {
+            toggleWishlistUseCase(appId)
+        }
+    }
+
+    private fun observeAppDetails() {
+        viewModelScope.launch {
+            observeAppDetailsUseCase(appId)
+                .catch { error ->
+                    when (error) {
+                        is CancellationException -> throw error
+                        else -> _state.value = AppDetailsState.Error
+                    }
+                }
+                .collect { appDetails ->
+                    _state.update { current ->
+                        (current as? AppDetailsState.Content)?.copy(appDetails = appDetails)
+                            ?: AppDetailsState.Content(
+                                appDetails = appDetails,
+                                similarApps = similarApps,
+                                showcaseApps = showcaseApps,
+                                descriptionCollapsed = false,
+                            )
+                    }
+                }
+        }
+    }
+
     fun getAppDetails() {
         installJob?.cancel()
         installJob = null
         viewModelScope.launch {
-            _state.value = AppDetailsState.Loading
             try {
                 val appDetails = getAppUseCase(appId)
-                val apps = try {
-                    getAppsUseCase()
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Exception) {
-                    emptyList()
-                }
-                _state.value = AppDetailsState.Content(
-                    appDetails = appDetails,
-                    similarApps = apps,
-                    showcaseApps = apps.take(SHOWCASE_PAGE_COUNT * SHOWCASE_APPS_PER_PAGE),
-                    descriptionCollapsed = false,
-                )
+                saveAppDetailsUseCase(appDetails)
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
                 _state.value = AppDetailsState.Error
+                return@launch
+            }
+            val apps = try {
+                getAppsUseCase()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                emptyList()
+            }
+            similarApps = apps
+            showcaseApps = apps.take(SHOWCASE_PAGE_COUNT * SHOWCASE_APPS_PER_PAGE)
+            _state.update { current ->
+                (current as? AppDetailsState.Content)
+                    ?.copy(similarApps = similarApps, showcaseApps = showcaseApps) ?: current
             }
         }
     }

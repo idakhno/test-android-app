@@ -1,5 +1,6 @@
 package notrustore.data.mapper
 
+import notrustore.data.db.AppDetailsEntity
 import notrustore.data.dto.AppDetailsDto
 import notrustore.data.dto.CatalogAppDto
 import notrustore.domain.model.AppInfo
@@ -80,3 +81,29 @@ private fun Category.toDtoCategory(): String? = when (this) {
     Category.SHOPPING -> "Шопинг"
     Category.UTILITIES -> "Утилиты"
 }
+
+fun AppDetailsEntity.toDomain(): AppInfo = AppInfo(
+    id = id,
+    name = name,
+    description = description,
+    category = category,
+    iconUrl = iconUrl,
+    developer = developer,
+    ageRating = ageRating,
+    size = size,
+    screenshotUrlList = screenshotUrlList,
+    isInWishlist = isInWishlist,
+)
+
+fun AppInfo.toEntity(): AppDetailsEntity = AppDetailsEntity(
+    id = id,
+    name = name,
+    description = description,
+    category = category,
+    iconUrl = iconUrl,
+    developer = developer,
+    ageRating = ageRating,
+    size = size,
+    screenshotUrlList = screenshotUrlList,
+    isInWishlist = isInWishlist,
+)
