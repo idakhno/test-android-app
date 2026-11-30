@@ -9,10 +9,6 @@ object Spacing {
     val s = 8.dp
     val m = 12.dp
     val l = 16.dp
-
-    // Пока не используются, будут использоваться в будущем
-    // val xl = 24.dp
-    // val xxl = 32.dp
 }
 
 object Size {
