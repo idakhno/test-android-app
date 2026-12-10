@@ -1,5 +1,7 @@
 package notrustore.domain.repository
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import notrustore.domain.model.AppInfo
 
 class FakeAppRepository : AppRepository {
@@ -12,6 +14,7 @@ class FakeAppRepository : AppRepository {
     val requestedAppIds = mutableListOf<String>()
     val sequentialRequests = mutableListOf<List<String>>()
     val parallelRequests = mutableListOf<List<String>>()
+    private val storedDetails = mutableMapOf<String, AppInfo>()
 
     override suspend fun getApps(): List<AppInfo> {
         error?.let { throw it }
@@ -34,5 +37,21 @@ class FakeAppRepository : AppRepository {
         error?.let { throw it }
         parallelRequests += ids
         return ids.associateWith { ratings.getValue(it) }
+    }
+
+    override fun observeAppDetails(id: String): Flow<AppInfo> = flow {
+        storedDetails[id]?.let { emit(it) }
+    }
+
+    override suspend fun saveAppDetails(appDetails: AppInfo) {
+        error?.let { throw it }
+        storedDetails[appDetails.id] = appDetails
+    }
+
+    override suspend fun toggleWishlist(id: String) {
+        error?.let { throw it }
+        storedDetails[id]?.let {
+            storedDetails[id] = it.copy(isInWishlist = !it.isInWishlist)
+        }
     }
 }

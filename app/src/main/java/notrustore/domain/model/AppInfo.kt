@@ -10,4 +10,5 @@ data class AppInfo(
     val ageRating: Int,
     val size: Float,
     val screenshotUrlList: List<String>,
+    val isInWishlist: Boolean = false,
 )

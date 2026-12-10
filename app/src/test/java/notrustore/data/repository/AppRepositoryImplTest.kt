@@ -1,6 +1,7 @@
 package notrustore.data.repository
 
 import kotlinx.coroutines.test.runTest
+import notrustore.data.db.FakeAppDetailsDao
 import notrustore.data.dto.AppDetailsDto
 import notrustore.data.dto.CatalogAppDto
 import notrustore.data.network.FakeCatalogApi
@@ -31,7 +32,7 @@ class AppRepositoryImplTest {
 
     @Test
     fun getAppsReturnsDomainModels() = runTest {
-        val repository = AppRepositoryImpl(FakeCatalogApi(apps = catalogDtos))
+        val repository = AppRepositoryImpl(FakeCatalogApi(apps = catalogDtos), FakeAppDetailsDao())
 
         val apps = repository.getApps()
 
@@ -45,7 +46,7 @@ class AppRepositoryImplTest {
 
     @Test
     fun getAppsMapsNullFieldsToDefaults() = runTest {
-        val repository = AppRepositoryImpl(FakeCatalogApi(apps = catalogDtos))
+        val repository = AppRepositoryImpl(FakeCatalogApi(apps = catalogDtos), FakeAppDetailsDao())
 
         val expected = AppInfo(
             id = "2",
@@ -64,14 +65,17 @@ class AppRepositoryImplTest {
 
     @Test
     fun getAppsOnEmptyCatalogReturnsEmptyList() = runTest {
-        val repository = AppRepositoryImpl(FakeCatalogApi(apps = emptyList()))
+        val repository = AppRepositoryImpl(FakeCatalogApi(apps = emptyList()), FakeAppDetailsDao())
 
         assertEquals(emptyList<AppInfo>(), repository.getApps())
     }
 
     @Test
     fun getAppReturnsMappedDetails() = runTest {
-        val repository = AppRepositoryImpl(FakeCatalogApi(details = mapOf("1" to detailsDto)))
+        val repository = AppRepositoryImpl(
+            FakeCatalogApi(details = mapOf("1" to detailsDto)),
+            FakeAppDetailsDao(),
+        )
 
         val expected = AppInfo(
             id = "1",
@@ -90,7 +94,10 @@ class AppRepositoryImplTest {
 
     @Test
     fun getAppsPropagatesApiError() = runTest {
-        val repository = AppRepositoryImpl(FakeCatalogApi(error = RuntimeException("network down")))
+        val repository = AppRepositoryImpl(
+            FakeCatalogApi(error = RuntimeException("network down")),
+            FakeAppDetailsDao(),
+        )
 
         val result = runCatching { repository.getApps() }
 
@@ -100,7 +107,10 @@ class AppRepositoryImplTest {
 
     @Test
     fun getAppPropagatesApiError() = runTest {
-        val repository = AppRepositoryImpl(FakeCatalogApi(error = RuntimeException("network down")))
+        val repository = AppRepositoryImpl(
+            FakeCatalogApi(error = RuntimeException("network down")),
+            FakeAppDetailsDao(),
+        )
 
         val result = runCatching { repository.getApp("1") }
 
@@ -110,7 +120,7 @@ class AppRepositoryImplTest {
     @Test
     fun loadRatingsSequentiallyReturnsRatingForEachIdInOrder() = runTest {
         val api = FakeCatalogApi(ratings = mapOf("a" to 4.5f, "b" to 3.0f, "c" to 5.0f))
-        val repository = AppRepositoryImpl(api)
+        val repository = AppRepositoryImpl(api, FakeAppDetailsDao())
 
         val ratings = repository.loadRatingsSequentially(listOf("a", "b", "c"))
 
@@ -121,7 +131,7 @@ class AppRepositoryImplTest {
     @Test
     fun loadRatingsSequentiallyWithEmptyIdsReturnsEmptyMap() = runTest {
         val api = FakeCatalogApi(ratings = mapOf("a" to 4.5f))
-        val repository = AppRepositoryImpl(api)
+        val repository = AppRepositoryImpl(api, FakeAppDetailsDao())
 
         assertEquals(emptyMap<String, Float>(), repository.loadRatingsSequentially(emptyList()))
         assertEquals(emptyList<String>(), api.ratingRequests)
@@ -130,7 +140,7 @@ class AppRepositoryImplTest {
     @Test
     fun loadRatingsInParallelReturnsRatingsForAllIds() = runTest {
         val api = FakeCatalogApi(ratings = mapOf("a" to 4.5f, "b" to 3.0f, "c" to 5.0f))
-        val repository = AppRepositoryImpl(api)
+        val repository = AppRepositoryImpl(api, FakeAppDetailsDao())
 
         val ratings = repository.loadRatingsInParallel(listOf("a", "b", "c"))
 

@@ -25,6 +25,7 @@ fun AppDetailsContent(
     content: AppDetailsState.Content,
     onBackClick: () -> Unit,
     onShareClick: () -> Unit,
+    onWishlistClick: () -> Unit,
     onInstallClick: () -> Unit,
     onReadMoreClick: () -> Unit,
     onDeveloperClick: () -> Unit,
@@ -39,6 +40,8 @@ fun AppDetailsContent(
         Toolbar(
             onBackClick = onBackClick,
             onShareClick = onShareClick,
+            isInWishlist = appDetails.isInWishlist,
+            onWishlistClick = onWishlistClick,
         )
         Spacer(Modifier.height(Spacing.s))
         AppDetailsHeader(
@@ -51,7 +54,7 @@ fun AppDetailsContent(
             installState = content.installState,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.l)
+                .padding(horizontal = Spacing.l),
         )
         if (content.similarApps.isNotEmpty()) {
             Spacer(Modifier.height(Spacing.m))
@@ -111,6 +114,7 @@ private fun Preview() {
             onReadMoreClick = {},
             onBackClick = {},
             onShareClick = {},
+            onWishlistClick = {},
             onInstallClick = {},
             onDeveloperClick = {},
             onSimilarAppDownloadClick = {},

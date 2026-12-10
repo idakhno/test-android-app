@@ -40,7 +40,7 @@ fun AppDetailsScreen(
         snackbarHost = {
             SnackbarHost(snackbarHostState)
         },
-        modifier = Modifier.background(MaterialTheme.colorScheme.surface)
+        modifier = Modifier.background(MaterialTheme.colorScheme.surface),
     ) { contentPadding ->
         when (val currentState = state) {
             is AppDetailsState.Loading -> {
@@ -69,6 +69,7 @@ fun AppDetailsScreen(
                     onShareClick = {
                         viewModel.showUnderDevelopmentMessage()
                     },
+                    onWishlistClick = viewModel::toggleWishlist,
                     onInstallClick = viewModel::onInstallClick,
                     onReadMoreClick = {
                         viewModel.collapseDescription()
