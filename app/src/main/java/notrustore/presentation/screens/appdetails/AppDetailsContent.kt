@@ -64,11 +64,13 @@ fun AppDetailsContent(
                 modifier = Modifier.padding(horizontal = Spacing.l),
             )
         }
-        Spacer(Modifier.height(Spacing.m))
-        ScreenshotsList(
-            screenshotUrlList = appDetails.screenshotUrlList,
-            contentPadding = PaddingValues(horizontal = Spacing.l),
-        )
+        if (appDetails.screenshotUrlList.isNotEmpty()) {
+            Spacer(Modifier.height(Spacing.m))
+            ScreenshotsList(
+                screenshotUrlList = appDetails.screenshotUrlList,
+                contentPadding = PaddingValues(horizontal = Spacing.l),
+            )
+        }
         Spacer(Modifier.height(Spacing.m))
         AppDescription(
             description = appDetails.description,

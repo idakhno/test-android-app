@@ -1,5 +1,6 @@
 package notrustore.presentation.screens.appdetails
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +13,10 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -30,6 +35,8 @@ fun ScreenshotsList(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
+    var selectedIndex by rememberSaveable(screenshotUrlList) { mutableStateOf<Int?>(null) }
+
     Column(modifier) {
         Text(
             text = stringResource(R.string.app_details_screenshots),
@@ -45,11 +52,27 @@ fun ScreenshotsList(
         ) { index ->
             AsyncImage(
                 model = screenshotUrlList[index],
-                contentDescription = null,
+                contentDescription = stringResource(
+                    R.string.screenshot_description,
+                    index + 1,
+                    screenshotUrlList.size,
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(SCREENSHOT_ASPECT_RATIO)
                     .clip(MaterialTheme.shapes.small)
+                    .clickable { selectedIndex = index },
+            )
+        }
+    }
+
+    selectedIndex?.let { index ->
+        if (index in screenshotUrlList.indices) {
+            ScreenshotViewer(
+                urls = screenshotUrlList,
+                index = index,
+                onIndexChange = { selectedIndex = it },
+                onClose = { selectedIndex = null },
             )
         }
     }
